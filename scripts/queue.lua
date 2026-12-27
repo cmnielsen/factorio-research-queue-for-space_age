@@ -135,6 +135,43 @@ end
 -- Moving items (a move never separates an item from its prerequisites)
 ---------------------------------------------------------------------------
 
+-- Drop indices refer to the list after removing the dragged entry. The
+-- existing queue is topologically sorted, so a single directional scan of
+-- the crossed interval finds every prerequisite (up) or dependent (down).
+-- Keep both groups in their original order. Return the actual landing row.
+function queue.move(force, id, from, to)
+  local list = data_of(force).queue
+  if list[from] ~= id or to < 1 or to > #list or from == to then return end
+
+  local up = to < from
+  local moving = {[id] = true}
+  for i = from, to, up and -1 or 1 do
+    local rt = rqtech.from_id(force, list[i])
+    if not rt then return end
+    for _, prerequisite in pairs(rt.prerequisites) do
+      if up then
+        if moving[rt.id] then moving[prerequisite.id] = true end
+      elseif moving[prerequisite.id] then
+        moving[rt.id] = true
+        break
+      end
+    end
+  end
+
+  local first, last = math.min(from, to), math.max(from, to)
+  local block, rest = {}, {}
+  for i = first, last do
+    local group = moving[list[i]] and block or rest
+    group[#group + 1] = list[i]
+  end
+  if #rest == 0 then return end
+  local left, right = block, rest
+  if not up then left, right = rest, block end
+  for i, value in ipairs(left) do list[first + i - 1] = value end
+  for i, value in ipairs(right) do list[first + #left + i - 1] = value end
+  return up and (first + #block - 1) or (first + #rest)
+end
+
 -- Position of the item that swaps with list[index] when moving it earlier.
 local function earlier_pivot(force, list, index, first)
   local pivot = index - 1

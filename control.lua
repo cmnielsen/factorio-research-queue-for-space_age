@@ -6,6 +6,7 @@ local rqtech = require('scripts.rqtech')
 local search = require('scripts.search')
 local speed = require('scripts.speed')
 local controller = require('scripts.gui.controller')
+local drag = require('dnd.control').handlers(controller.on_drop, {pulse = true})
 
 local SHORTCUT = 'factorio-research-queue'
 
@@ -92,6 +93,7 @@ script.on_event(defines.events.on_player_created, function(event)
 end)
 
 script.on_event(defines.events.on_player_removed, function(event)
+  drag[event.name](event)
   storage.players[event.player_index] = nil
 end)
 
@@ -103,6 +105,7 @@ script.on_event(defines.events.on_player_joined_game, function(event)
   local pdata = storage.players[event.player_index]
   if pdata then
     search.invalidate(pdata)
+    controller.refresh_player(game.get_player(event.player_index))
   end
 end)
 
@@ -130,8 +133,28 @@ end)
 -- GUI events
 ---------------------------------------------------------------------------
 
+-- Single-player auto-pause stops on_tick but still delivers GUI events.
+-- Flush a pending drop on hover so it applies before the window closes.
+local on_hover = drag[defines.events.on_gui_hover]
+drag[defines.events.on_gui_hover] = function(event)
+  on_hover(event)
+  if game.tick_paused then drag[defines.events.on_tick](event) end
+end
+
+-- Share the three existing event registrations with the drag handlers.
+for name, handler in pairs(drag) do
+  if name ~= defines.events.on_gui_click and name ~= defines.events.on_gui_closed
+    and name ~= defines.events.on_player_removed then
+    script.on_event(name, handler)
+  end
+end
+
+script.on_event(defines.events.on_gui_click, function(event)
+  drag[event.name](event)
+  controller.on_gui_event(event)
+end)
+
 script.on_event({
-  defines.events.on_gui_click,
   defines.events.on_gui_text_changed,
   defines.events.on_gui_checked_state_changed,
 }, controller.on_gui_event)
@@ -139,6 +162,7 @@ script.on_event({
 script.on_event(defines.events.on_gui_opened, controller.on_gui_opened)
 
 script.on_event(defines.events.on_gui_closed, function(event)
+  drag[event.name](event)
   if not controller.on_gui_closed(event) then
     controller.on_gui_event(event)
   end

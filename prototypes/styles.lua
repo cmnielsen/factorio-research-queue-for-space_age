@@ -206,7 +206,7 @@ end
 -- Queue (left side of the window)
 ---------------------------------------------------------------------------
 
-local QUEUE_ITEM_INNER_WIDTH = TECH_QUEUE_BUTTON_SIZE + 8 + 16
+local QUEUE_ITEM_INNER_WIDTH = 16 + 8 + TECH_QUEUE_BUTTON_SIZE + 8 + 16
 local QUEUE_ITEM_WIDTH = 2 + 4 + QUEUE_ITEM_INNER_WIDTH + 4 + 2
 local QUEUE_ITEM_INNER_HEIGHT = TECH_QUEUE_BUTTON_SIZE + 4 + 20
 local QUEUE_ITEM_HEIGHT = 2 + 4 + QUEUE_ITEM_INNER_HEIGHT + 4 + 2
@@ -214,7 +214,7 @@ local QUEUE_ITEM_HEIGHT = 2 + 4 + QUEUE_ITEM_INNER_HEIGHT + 4 + 2
 styles.rq_tech_queue_head_frame = {
   type = 'frame_style',
   width = 4 + QUEUE_ITEM_WIDTH + 4,
-  height = 4 + QUEUE_ITEM_HEIGHT + 4,
+  height = 4 + 7 + QUEUE_ITEM_HEIGHT + 4,
   padding = 0,
   horizontal_flow_style = {
     type = 'horizontal_flow_style',

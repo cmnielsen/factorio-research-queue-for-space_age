@@ -4,6 +4,7 @@ local queue = require('scripts.queue')
 local rqtech = require('scripts.rqtech')
 local util = require('scripts.util')
 local window = require('scripts.gui.window')
+local dnd = require('dnd.control')
 
 local update = {}
 
@@ -235,10 +236,16 @@ function update.queue(player, focus_id)
   local paused = queue.is_paused(force)
   update_pause_button(gui, paused, settings.global['rq-mirror-vanilla-queue'].value)
 
+  dnd.attach(gui.window)
   gui.head_container.clear()
   gui.queue_list.clear()
   gui.queue_items = {}
 
+  -- The first gap belongs above the pinned head. All subsequent gaps,
+  -- including the first one when paused, live in the scroll pane.
+  local list = dnd.sortable(paused and gui.queue_list or gui.head_container,
+    {id = 'queue', width = 132})
+  list.parent = gui.queue_list
   local focus
   for position, id in ipairs(queue.ids(force)) do
     local rt = rqtech.from_id(force, id)
@@ -252,6 +259,7 @@ function update.queue(player, focus_id)
       refs.tech_button.button.style = 'rq_tech_queue' .. (is_head and '_head' or '') .. '_item_tech_button'
       update_progress(refs.tech_button, rt)
       gui.queue_items[id] = refs
+      dnd.item(list, {handle = refs.grip, id = id})
       if id == focus_id then
         focus = is_head and 'head' or refs.item
       end

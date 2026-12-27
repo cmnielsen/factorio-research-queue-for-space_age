@@ -6,6 +6,7 @@ local search = require('scripts.search')
 local util = require('scripts.util')
 local window = require('scripts.gui.window')
 local update = require('scripts.gui.update')
+local dnd = require('dnd.control')
 
 local controller = {}
 
@@ -28,6 +29,7 @@ end
 
 -- Removes every window this mod created (also those of older versions).
 function controller.destroy(player)
+  dnd.detach(player.index)
   for _, child in pairs(player.gui.screen.children) do
     if child.name == 'rq_window' or (child.tags and child.tags.on_closed == 'close_window') then
       child.destroy()
@@ -84,6 +86,7 @@ function controller.open(player)
 end
 
 function controller.close(player)
+  dnd.detach(player.index)
   local pdata = storage.players[player.index]
   if pdata and pdata.gui and pdata.gui.window.valid then
     local gui = pdata.gui
@@ -192,6 +195,23 @@ local function modify(player, change, focus_id)
   queue.normalize(force)
   queue.push(force)
   controller.refresh_force(force, focus_id)
+end
+
+function controller.on_drop(event)
+  local player = game.get_player(event.player_index)
+  if not player or not is_open(storage.players[player.index]) then return end
+  local force = player.force
+  -- The target gap belongs to the old display if vanilla changed mid-drag.
+  if queue.sync(force) then
+    controller.refresh_force(force)
+    return
+  end
+  local landed = queue.move(force, event.id, event.fromIndex, event.toIndex)
+  if not landed then return end
+  queue.push(force)
+  controller.refresh_force(force)
+  event.toIndex = landed
+  dnd.confirm(event)
 end
 
 local function tech_of(player, tags)

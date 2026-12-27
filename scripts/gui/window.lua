@@ -213,6 +213,14 @@ function window.build_queue_item(container, rt, can_shift_up, can_shift_down)
     direction = 'horizontal',
     children = {
       {
+        ref = 'grip',
+        type = 'button',
+        style = script.mod_name .. '-dnd-grip',
+        style_mods = {width = 16, height = 96},
+        mouse_button_filter = {'left'},
+        tooltip = {'factorio-research-queue.drag-tooltip'},
+      },
+      {
         type = 'flow',
         style = 'rq_tech_queue_item_inner_flow',
         direction = 'vertical',
@@ -323,7 +331,8 @@ local function main_frame_definition()
                       },
                     },
                   },
-                  {ref = 'head_container', type = 'flow'},
+                  {ref = 'head_container', type = 'flow', direction = 'vertical',
+                   style_mods = {vertical_spacing = 0}},
                 },
               },
               {
