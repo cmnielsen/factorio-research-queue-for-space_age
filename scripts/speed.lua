@@ -6,7 +6,7 @@ local rqtech = require('scripts.rqtech')
 
 local speed = {}
 
-local MAX_SAMPLES = 4
+local MAX_SAMPLES = 6 -- five seconds of progress, so the countdown is calm
 
 function speed.sample(force)
   local data = storage.forces[force.index]
@@ -36,6 +36,17 @@ function speed.sample(force)
     end
   end
   data.speed = count > 0 and (sum / count) or 0
+end
+
+-- Seconds left to research an rqtech at the current speed, or nil while no
+-- research is progressing.
+function speed.seconds_needed(force, rt)
+  local rate = storage.forces[force.index].speed
+  if rate == 0 then
+    return nil
+  end
+  local total_work = ((rt.tech.research_unit_energy or 0) / 60) * (rt.research_unit_count or 0)
+  return (1 - rqtech.progress(rt)) * total_work / rate
 end
 
 return speed

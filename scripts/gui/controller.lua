@@ -6,6 +6,7 @@ local search = require('scripts.search')
 local util = require('scripts.util')
 local window = require('scripts.gui.window')
 local update = require('scripts.gui.update')
+local drag = require('scripts.gui.drag')
 
 local controller = {}
 
@@ -28,6 +29,7 @@ end
 
 -- Removes every window this mod created (also those of older versions).
 function controller.destroy(player)
+  drag.detach(player.index)
   for _, child in pairs(player.gui.screen.children) do
     if child.name == 'rq_window' or (child.tags and child.tags.on_closed == 'close_window') then
       child.destroy()
@@ -84,6 +86,7 @@ function controller.open(player)
 end
 
 function controller.close(player)
+  drag.detach(player.index)
   local pdata = storage.players[player.index]
   if pdata and pdata.gui and pdata.gui.window.valid then
     local gui = pdata.gui
@@ -194,6 +197,22 @@ local function modify(player, change, focus_id)
   controller.refresh_force(force, focus_id)
 end
 
+function controller.on_drop(event)
+  local player = game.get_player(event.player_index)
+  if not player or not is_open(storage.players[player.index]) then return end
+  local force = player.force
+  -- The target card belongs to the old queue if vanilla changed mid-drag.
+  if queue.sync(force) then
+    controller.refresh_force(force)
+    return
+  end
+  local landed = queue.move(force, event.id, event.from, event.to)
+  if not landed then return end
+  queue.push(force)
+  controller.refresh_force(force)
+  drag.confirm(event.player_index, event.id, landed)
+end
+
 local function tech_of(player, tags)
   return rqtech.from_id(player.force, tags.tech)
 end
@@ -266,14 +285,15 @@ function actions.queue_shift(player, event, tags)
 end
 
 -- Click on a technology: left adds to the end, shift+left right after the
--- active research, right removes, alt+left opens the technology screen.
+-- active research (both only in the technology list), right removes, alt+left
+-- opens the technology screen.
 function actions.tech_click(player, event, tags)
   local rt = tech_of(player, tags)
   if not rt or event.control then return end
   if event.button == defines.mouse_button_type.left then
     if event.alt and not event.shift then
       player.open_technology_gui(rt.tech)
-    elseif not event.alt then
+    elseif not event.alt and not tags.in_queue then -- queue cards are dragged instead
       enqueue(player, rt, event.shift and 'next' or 'last')
     end
   elseif event.button == defines.mouse_button_type.right and not event.shift and not event.alt then

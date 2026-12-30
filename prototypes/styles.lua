@@ -206,7 +206,7 @@ end
 -- Queue (left side of the window)
 ---------------------------------------------------------------------------
 
-local QUEUE_ITEM_INNER_WIDTH = TECH_QUEUE_BUTTON_SIZE + 8 + 16
+local QUEUE_ITEM_INNER_WIDTH = 16 + 8 + TECH_QUEUE_BUTTON_SIZE + 8 + 16
 local QUEUE_ITEM_WIDTH = 2 + 4 + QUEUE_ITEM_INNER_WIDTH + 4 + 2
 local QUEUE_ITEM_INNER_HEIGHT = TECH_QUEUE_BUTTON_SIZE + 4 + 20
 local QUEUE_ITEM_HEIGHT = 2 + 4 + QUEUE_ITEM_INNER_HEIGHT + 4 + 2
@@ -388,3 +388,49 @@ end
 
 styles.rq_frame_action_button_red = action_button(169)
 styles.rq_frame_action_button_green = action_button(186)
+
+---------------------------------------------------------------------------
+-- Drag and drop in the queue
+---------------------------------------------------------------------------
+
+-- The grip is a double-headed arrow, so it reads as "drag me up or down".
+-- graphics/drag-grip.png holds three 32x192 cells: normal, mouse over and held.
+local function grip_arrow(column)
+  return {
+    filename = '__factorio-research-queue-for-space_age__/graphics/drag-grip.png',
+    position = {column * 32, 0},
+    size = {32, 192},
+    scale = 0.5,
+  }
+end
+
+local grip_held = grip_arrow(2)
+
+styles.rq_drag_grip = {
+  type = 'button_style',
+  parent = 'button',
+  padding = 0,
+  width = 16,
+  height = 96,
+  default_graphical_set = grip_arrow(0),
+  hovered_graphical_set = grip_arrow(1),
+  clicked_graphical_set = grip_held,
+  selected_graphical_set = grip_held,
+  selected_hovered_graphical_set = grip_held,
+  selected_clicked_graphical_set = grip_held,
+}
+
+-- Looks of a queue card while dragging and just after the drop. The graphics of the
+-- normal card are copied and only the picture is swapped, so the border is drawn
+-- the same way and nothing moves.
+local function card_style(y)
+  local set = table.deepcopy(styles.inside_shallow_frame.graphical_set) or {}
+  set.base = set.base or {}
+  set.base.position = {296, y}
+  set.base.corner_size = 8
+  set.base.center = nil
+  return {type = 'frame_style', parent = 'rq_tech_queue_item', graphical_set = set}
+end
+
+styles.rq_tech_queue_item_dragged = card_style(STATE_ROW.conditionally_available)
+styles.rq_tech_queue_item_confirmed = card_style(STATE_ROW.researched)

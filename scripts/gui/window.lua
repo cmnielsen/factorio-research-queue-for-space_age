@@ -108,11 +108,11 @@ function window.build_tech_button(container, rt, list_type)
       {
         ref = 'button',
         type = 'sprite-button',
-        tags = {rq = 'tech_click', tech = rt.id},
+        tags = {rq = 'tech_click', tech = rt.id, in_queue = list_type == 'tech_queue'},
         sprite = 'technology/' .. rt.tech.name,
         number = rt.level,
         mouse_button_filter = {'left', 'right'},
-        tooltip = tooltips.for_tech(rt),
+        tooltip = tooltips.for_tech(rt, list_type == 'tech_queue'),
       },
       {ref = 'progressbar', type = 'progressbar', style = 'rq_tech_button_progressbar_' .. list_type},
     },
@@ -212,6 +212,13 @@ function window.build_queue_item(container, rt, can_shift_up, can_shift_down)
     style = 'rq_tech_queue_item',
     direction = 'horizontal',
     children = {
+      {
+        ref = 'grip',
+        type = 'button',
+        style = 'rq_drag_grip',
+        mouse_button_filter = {'left'},
+        tooltip = {'factorio-research-queue.queue-hints'},
+      },
       {
         type = 'flow',
         style = 'rq_tech_queue_item_inner_flow',
@@ -323,7 +330,8 @@ local function main_frame_definition()
                       },
                     },
                   },
-                  {ref = 'head_container', type = 'flow'},
+                  {ref = 'head_container', type = 'flow', direction = 'vertical',
+                   style_mods = {vertical_spacing = 0}},
                 },
               },
               {

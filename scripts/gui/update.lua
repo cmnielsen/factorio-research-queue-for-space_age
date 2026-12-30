@@ -4,8 +4,11 @@ local queue = require('scripts.queue')
 local rqtech = require('scripts.rqtech')
 local util = require('scripts.util')
 local window = require('scripts.gui.window')
+local drag = require('scripts.gui.drag')
+local speed = require('scripts.speed')
 
 local update = {}
+
 
 ---------------------------------------------------------------------------
 -- Filters
@@ -170,7 +173,6 @@ end
 function update.estimates(player)
   local gui = storage.players[player.index].gui
   local force = player.force
-  local speed = storage.forces[force.index].speed
 
   local elapsed = 0
   local totals = {}
@@ -182,11 +184,12 @@ function update.estimates(player)
       local remaining = 1 - rqtech.progress(rt)
 
       local text
-      if speed == 0 then
-        text = '[img=infinity]'
-      else
-        elapsed = elapsed + remaining * ((rt.tech.research_unit_energy or 0) / 60) * unit_count / speed
+      local seconds = speed.seconds_needed(force, rt)
+      if seconds then
+        elapsed = elapsed + seconds
         text = util.format_duration(elapsed)
+      else
+        text = '[img=infinity]'
       end
       refs.etc_label.caption = text
 
@@ -235,6 +238,7 @@ function update.queue(player, focus_id)
   local paused = queue.is_paused(force)
   update_pause_button(gui, paused, settings.global['rq-mirror-vanilla-queue'].value)
 
+  drag.attach(gui.window)
   gui.head_container.clear()
   gui.queue_list.clear()
   gui.queue_items = {}
@@ -252,6 +256,7 @@ function update.queue(player, focus_id)
       refs.tech_button.button.style = 'rq_tech_queue' .. (is_head and '_head' or '') .. '_item_tech_button'
       update_progress(refs.tech_button, rt)
       gui.queue_items[id] = refs
+      drag.add_card(refs.item, id, {refs.tech_button.button, refs.grip})
       if id == focus_id then
         focus = is_head and 'head' or refs.item
       end

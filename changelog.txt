@@ -1,10 +1,33 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.0
+Date: 2026-12-28
+  Features:
+    - Drag and drop in the queue: drag a technology card onto another card to give it that place.
+      Right-click cancels. Based on the work of yuyaryshev.
+    - A countdown in the top right corner shows when the active research is expected to finish. It can be
+      dragged to another place or turned off in the mod settings.
+    - Moving a technology earlier brings the prerequisites it passes along; moving it later takes the
+      technologies that depend on it along. All other technologies keep their order.
+  Info:
+    - The drag and drop code is based on the factoriomod_dnd library by yuyaryshev:
+      github.com/yuyaryshev/factoriomod_dnd.
+    - Dropping a technology on the first entry can change the active research while the queue is mirrored
+      to the vanilla research queue.
+  Changes:
+    - The queue column is slightly wider to make room for the grip, a double-headed arrow that shows
+      that the technology can be dragged up and down.
+    - Clicking a technology in the queue no longer moves it to the end; drag it, or Shift+click its down
+      arrow. Right-click and Alt+click work as before.
+    - Redrawn shortcut bar icon.
+    - The drag and drop code is rewritten to only contain what the research queue uses.
+    - Time estimates are averaged over a longer period, so they jump less.
+    - The new texts are translated into all languages the mod supports.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.2
 Date: 2026-10-31
   Info:
     - Added a warning to the mod description: version 1.0.1 and newer require Factorio 2.1, while Factorio
       2.0.77 and older should use version 1.0.0.
-
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-10-30

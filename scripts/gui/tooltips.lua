@@ -41,7 +41,8 @@ local function prerequisites_line(rt)
   return {'factorio-research-queue.requires', util.concat(parts)}
 end
 
-function tooltips.for_tech(rt)
+-- Cards in the queue have other mouse actions than the technology list.
+function tooltips.for_tech(rt, in_queue)
   local lines = {{'', '[font=heading-2]', rt.tech.localised_name, '[/font]'}}
 
   local trigger = rqtech.trigger_info(rt)
@@ -51,7 +52,7 @@ function tooltips.for_tech(rt)
   if prerequisites then
     lines[#lines + 1] = prerequisites
   end
-  lines[#lines + 1] = {'factorio-research-queue.tech-hints'}
+  lines[#lines + 1] = {in_queue and 'factorio-research-queue.queue-hints' or 'factorio-research-queue.tech-hints'}
 
   local parts = {}
   for i, line in ipairs(lines) do
